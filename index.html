@@ -1,4 +1,4 @@
-<!doctype html><html><head><title>真戦 戦闘シミュ v192</title><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><title>真戦 戦闘シミュ v193</title><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -331,7 +331,7 @@ html:not([data-x]) .gcard.lead{box-shadow:inset 4px 0 0 var(--accent)}
 </style>
 <div class="wrap">
 <header>
-  <h1>真戦 戦闘シミュ <span class="simver" id="simver">v192</span></h1>
+  <h1>真戦 戦闘シミュ <span class="simver" id="simver">v193</span></h1>
   <p class="lead">上で味方と敵の編成を入れ、下のタブで対戦のしかたを選びます。武将名をタップすると候補が出ます。凸は丸ボタン、ステータスの振りと兵学は「ステ・兵学」から入れます。</p>
   <p class="hw-top" role="note"><b>⚠ スマホの方へ</b>：計算中にブラウザを裏に回す・画面を消すと計算が止まります。結果が出るまでこの画面を開いたままにしてください。</p>
 </header>
@@ -2097,7 +2097,7 @@ function hgRender(i,j){const box=$(`hgp${i}${j}`);if(!box||$(`sh${i}${j}`).hidde
    <p class="note sm">Ⅰは1点、Ⅱは2点で、合計5点まで選べます（例：Ⅱ・Ⅱ・Ⅰ）。5点のときにⅠをタップするとⅡにはならず外れます。</p>`;}
  box.innerHTML=h}
 // ---- テンプレの範囲 ----
-const tierIn=(t,r)=>r==="05"?+t.tier<=0.5:r==="1"?+t.tier<=1:true;
+const tierIn=(t,r)=>t.shared?true:r==="05"?+t.tier<=0.5:r==="1"?+t.tier<=1:true;
 const tplPool=()=>{const r=$("swr")?$("swr").value:"all";return TEMPL.filter(t=>tierIn(t,r))};
 const rangeName=()=>({"05":"Tier0〜0.5","1":"Tier1まで","all":"全部"})[$("swr")?$("swr").value:"all"];
 function syncAuto(i){document.querySelectorAll(`#t${i} .autoopt`).forEach(e=>e.hidden=!$("au"+i).checked)}
@@ -2164,6 +2164,7 @@ function load(i,key){
   p.g.forEach((g,j)=>{$(`n${i}${j}`).value=GMAP.has(g[0])?g[0]:"";$(`tt${i}${j}`).value=g[9]||0;
    ["w","c","i","s","t","g","r"].forEach((k,x)=>$(k+i+j).value=k==="t"?10000:g[x+1]);ATTR.forEach(a=>$(`a${a[1]}${i}${j}`).value=0);
    [0,1,2,3].forEach(k=>$(`x${i}${j}${k}`).value=g[8][k]||"")});
+ }else if((TEMPL.find(x=>x.no===+key.slice(2))||{}).snap){restore(i,TEMPL.find(x=>x.no===+key.slice(2)).snap)
  }else{const t=TEMPL.find(x=>x.no===+key.slice(2));$("ty"+i).value=t.type;$("mx"+i).checked=true;$("mo"+i).value=100;$("au"+i).checked=true;
   const lv=Math.max(1,num("lv"+i)|0);
   t.g.forEach((g,j)=>{const G=GMAP.get(g[0]);$(`n${i}${j}`).value=g[0];const tt=+$(`tt${i}${j}`).value||0;
@@ -2207,7 +2208,7 @@ function readTeam(i){
     tac:[0,1,2].map(k=>$(`x${i}${j}${k}`).value.trim()).filter(n=>n&&ENG.lib[n]).concat(ENG.hgSplit($(`x${i}${j}3`).value).filter(n=>ENG.lib[n]||ENG.hg(n))),mods:($("fkon"+i)&&$("fkon"+i).checked)?[["phyOut",.03],["magOut",.03],["s",20,2]]:[]}})};
 }
 // テンプレを敵として組み立て（敵軍欄の Lv・施設Lv・連携・凸一括の値を使う）
-function teamFromTemplate(t,opt){
+function teamFromTemplate(t,opt){if(t.custom)return JSON.parse(JSON.stringify(t.custom));
  const tl=opt.useTl?(()=>{let add=0,cap=10;t.g.forEach(g=>{traitsFor(GMAP.get(g[0]),opt.tt).forEach(s=>{const x=ENG.traitTroop(s);if(x&&x.types.includes(t.type)){add+=x.lv;cap=Math.max(cap,10+x.cap)}})});return Math.min(cap,opt.fl+add)})():0;
  return{type:t.type,morale:100,g:t.g.map(g=>{const G=GMAP.get(g[0]);const tr=traitsFor(G,opt.tt);const al=opt.useFr?allocFrom(g[3],maxPts(opt.lv,opt.tt)):{w:0,i:0,c:0,s:0};
   const sp={w:0,i:0,c:0,s:0};tr.forEach(s=>{const x=ENG.traitStatP(s);if(x)sp[x.k]+=x.v});
@@ -2521,7 +2522,7 @@ function cmbAll(){const ord=$("cbord").checked,nodup=$("cbdup").checked;const se
  let dropped=0;const out=[];all.forEach(s=>{const used=[0,1,2].flatMap(j=>tacOf(s,j)).filter(Boolean);const dup=used.filter((n,i)=>used.indexOf(n)!==i);
   if(dup.length&&nodup){dropped++;return}out.push({sets:s,dup:[...new Set(dup)]})});
  return{sel,per,combos:out,dropped,bad}}
-function cmbInfo(){if(!$("cbinfo"))return;cmbSync();const A=cmbAll();const P=tplPool().length;
+function cmbInfo(){if(!$("cbinfo")||!$("cbgens").children.length)return;cmbSync();const A=cmbAll();const P=tplPool().length;
  A.per.forEach(p=>$("cbcnt"+p.j).textContent=` 候補${p.n}個 → ${p.pairs.length}通り`);[0,1,2].filter(j=>!A.sel.includes(j)).forEach(j=>$("cbcnt"+j).textContent=" 比べない（今の戦法のまま）");
  const K=A.combos.length,sw=$("cbsw").checked?Math.max(20,num("cbswn")|0)*P:0,ch=$("cbch").checked?Math.max(100,num("cbcn")|0)*2:0;const sec=K*(sw+ch)/550;
  const msg=[];if(!A.sel.length)msg.push("比べる武将に1人以上チェックを入れてください");
@@ -3249,6 +3250,177 @@ function alertBox(m){const el=$("hslist");const p=document.createElement("p");p.
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#mb0,#mb1"))setTimeout(renderList,0)});
 renderList();
 window.SIMHIST={state:()=>ST,slotOf};
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>window.SIM_FIREBASE_CONFIG={"apiKey": "AIzaSyDYjKHddy3gVMjGxCR_9-ZTrml4pZp-3Wo", "authDomain": "sinsen-sim.firebaseapp.com", "projectId": "sinsen-sim", "storageBucket": "sinsen-sim.firebasestorage.app", "messagingSenderId": "36424008154", "appId": "1:36424008154:web:0461d1d3a762e5e60580e3"};</script>
+<script id="loginsync">/* 公開版だけ：IDとパスワードのログイン、メモリ・結果履歴・お気に入りの端末間同期、共有のオリジナル編成（Firebase）
+   - 利用者のIDは「id@shinsen-sim.invalid」に変えて Firebase Authentication のメール/パスワードに渡す（メールは送らない）
+   - 同期するのは localStorage の MEM_KEY（メモリ）と shinsen-sim-results-v1（履歴・お気に入り）
+   - データの置き場所: users/{uid}/kv/*（本人だけ）、profiles/{uid}（表示名）、formations/*（共有編成） */
+(function(){
+"use strict";
+const CFG=window.SIM_FIREBASE_CONFIG;if(!CFG||!window.firebase)return;
+const DOMAIN="shinsen-sim.invalid";
+const KEYS=[typeof MEM_KEY!=="undefined"?MEM_KEY:"shinsen-sim-memory-v1","shinsen-sim-results-v1"];
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{_origSet.call(localStorage,k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const _origSet=Storage.prototype.setItem;
+const DEV=(()=>{let d=LS.get("shinsen-sim-device");if(!d){d=Math.random().toString(36).slice(2,10);LS.set("shinsen-sim-device",d)}return d})();
+const CH=700000;// 1件あたりの文字数（Firestoreの1MB上限より小さく）
+const app=firebase.initializeApp(CFG);const auth=firebase.auth();const fs=firebase.firestore();
+if(window.SIM_FIREBASE_EMULATOR){auth.useEmulator(window.SIM_FIREBASE_EMULATOR.auth);const [h,p]=window.SIM_FIREBASE_EMULATOR.firestore.split(":");fs.useEmulator(h,+p)}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const idOk=id=>/^[A-Za-z0-9_-]{3,20}$/.test(id);
+const mail=id=>id.toLowerCase()+"@"+DOMAIN;
+const idOf=u=>u&&u.email?u.email.split("@")[0]:"";
+const ERR={"auth/email-already-in-use":"そのIDはすでに使われています。","auth/invalid-credential":"IDかパスワードが違います。","auth/wrong-password":"IDかパスワードが違います。","auth/user-not-found":"IDかパスワードが違います。","auth/invalid-login-credentials":"IDかパスワードが違います。","auth/weak-password":"パスワードが短すぎます（8文字以上）。","auth/password-does-not-meet-requirements":"パスワードは8文字以上にしてください。","auth/too-many-requests":"試行が多すぎます。しばらく待ってからやり直してください。","auth/network-request-failed":"通信できませんでした。電波の良い所でやり直してください。","permission-denied":"保存が許可されませんでした。"};
+const errMsg=e=>ERR[e&&e.code]||("エラーが起きました（"+esc(e&&e.code||e)+"）");
+
+/* ---- 画面 ---- */
+const css=document.createElement("style");css.textContent=`
+#lgbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin:6px 0 10px;font-size:14px}
+#lgbar .who{color:var(--sub)}#lgbar .who b{color:var(--ink)}
+#lgdlg{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:16px}#lgdlg[hidden]{display:none}
+#lgdlg .pn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(420px,100%);padding:16px}
+#lgdlg h3{margin:0 0 10px;font-size:18px}#lgdlg label{display:block;margin:10px 0 4px;font-size:14px}
+#lgdlg input{width:100%;font-size:16px;box-sizing:border-box}#lgdlg .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#lgdlg .msg{min-height:1.4em;color:var(--enemy,#e66);font-size:14px;margin-top:8px}#lgdlg .sm{font-size:13px;color:var(--sub);line-height:1.6}
+#lgdlg .tabs2{display:flex;gap:6px;margin-bottom:6px}#lgdlg .tabs2 button.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+#syncban{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px)}#syncban[hidden]{display:none}
+#shfm .it{border-top:1px solid var(--line);padding:10px 0}#shfm .it b{font-size:16px}#shfm .meta{font-size:13px;color:var(--sub);margin:2px 0 6px}#shfm .gens{font-size:14px}
+#shfm .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}`;document.head.appendChild(css);
+const bar=document.createElement("div");bar.id="lgbar";
+const top=$("toptabs");if(top&&top.parentNode)top.parentNode.insertBefore(bar,top);else document.body.prepend(bar);
+const dlg=document.createElement("div");dlg.id="lgdlg";dlg.hidden=true;dlg.innerHTML=`<div class="pn" role="dialog" aria-modal="true" aria-labelledby="lgt">
+<div class="tabs2"><button type="button" class="btn2 on" data-m="in">ログイン</button><button type="button" class="btn2" data-m="up">新しく登録</button></div>
+<h3 id="lgt">ログイン</h3>
+<label for="lgid">ID（半角英数字と _ - で3〜20文字）</label><input id="lgid" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+<label for="lgpw">パスワード（8文字以上）</label><input id="lgpw" type="password" autocomplete="current-password">
+<div id="lgnmw" hidden><label for="lgnm">表示名（共有編成でほかの人に見える名前。1〜20文字）</label><input id="lgnm" maxlength="20"></div>
+<p class="sm" id="lgnote">ログインすると、メモリ・結果の履歴・お気に入りがアカウントに保存され、どの端末からでも使えます。</p>
+<div class="msg" id="lgmsg" role="alert"></div>
+<div class="row"><button type="button" class="run" id="lggo">ログイン</button><button type="button" class="btn2" id="lgx">閉じる</button></div></div>`;
+document.body.appendChild(dlg);
+let mode="in";
+function setMode(m){mode=m;dlg.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m===m));$("lgt").textContent=m==="in"?"ログイン":"新しく登録";$("lggo").textContent=m==="in"?"ログイン":"登録する";$("lgnmw").hidden=m!=="up";$("lgpw").autocomplete=m==="in"?"current-password":"new-password";
+ $("lgnote").textContent=m==="in"?"ログインすると、メモリ・結果の履歴・お気に入りがアカウントに保存され、どの端末からでも使えます。":"IDとパスワードはメモしておいてください。メールアドレスを使わないため、パスワードを忘れると自分では再設定できません。";$("lgmsg").textContent=""}
+dlg.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b)setMode(b.dataset.m);if(e.target===dlg||e.target.id==="lgx")dlg.hidden=true});
+$("lggo").addEventListener("click",async()=>{const id=$("lgid").value.trim(),pw=$("lgpw").value,nm=$("lgnm").value.trim();const msg=$("lgmsg");
+ if(!idOk(id)){msg.textContent="IDは半角英数字と _ - で3〜20文字にしてください。";return}
+ if(pw.length<8){msg.textContent="パスワードは8文字以上にしてください。";return}
+ if(mode==="up"&&(nm.length<1||nm.length>20)){msg.textContent="表示名を1〜20文字で入れてください。";return}
+ $("lggo").disabled=true;msg.textContent="";
+ try{if(mode==="up"){const c=await auth.createUserWithEmailAndPassword(mail(id),pw);await fs.doc("profiles/"+c.user.uid).set({name:nm,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})}
+  else await auth.signInWithEmailAndPassword(mail(id),pw);
+  dlg.hidden=true;$("lgpw").value=""}catch(e){msg.textContent=errMsg(e)}finally{$("lggo").disabled=false}});
+let ME=null,MYNAME="",ADMIN=false;
+function renderBar(){bar.innerHTML=ME?`<span class="who">ログイン中：<b>${esc(MYNAME||idOf(ME))}</b>（ID ${esc(idOf(ME))}）</span><span class="note sm" id="sysst"></span><button type="button" class="btn2" id="lgout">ログアウト</button>`:`<span class="note sm">ログインすると、どの端末でも同じメモリが使えます</span><button type="button" class="btn2" id="lgin">ログイン・新規登録</button>`;
+ const i=$("lgin");if(i)i.onclick=()=>{setMode("in");dlg.hidden=false;$("lgid").focus()};
+ const o=$("lgout");if(o)o.onclick=async()=>{if(!confirmBox("ログアウトしますか？\nこの端末に残っているメモリ・履歴は消します（アカウントには残っています）。"))return;
+  await flush();KEYS.forEach(LS.del);LS.del("shinsen-sim-sync-uid");await auth.signOut();location.reload()}}
+function confirmBox(t){return window.confirm(t)}
+const st=t=>{const e=$("sysst");if(e)e.textContent=t};
+
+/* ---- 同期 ---- */
+const kv=uid=>fs.collection("users/"+uid+"/kv");
+async function pull(uid){const meta=await kv(uid).doc("meta").get();if(!meta.exists)return null;const M=meta.data();const out={};
+ for(const k of Object.keys(M.keys||{})){const n=M.keys[k];if(!n){out[k]=null;continue}const parts=[];for(let i=0;i<n;i++){const d=await kv(uid).doc(k+"#"+i).get();parts.push(d.exists?d.data().d:"")}out[k]=parts.join("")}
+ return{meta:M,data:out}}
+async function push(uid){const b=fs.batch();const keys={};
+ for(const k of KEYS){const v=LS.get(k);if(v==null){keys[k]=0;continue}const n=Math.max(1,Math.ceil(v.length/CH));keys[k]=n;for(let i=0;i<n;i++)b.set(kv(uid).doc(k+"#"+i),{d:v.slice(i*CH,(i+1)*CH)})}
+ const ver=Date.now();b.set(kv(uid).doc("meta"),{keys,ver,dev:DEV,at:firebase.firestore.FieldValue.serverTimestamp()});await b.commit();LS.set("shinsen-sim-sync-ver",String(ver));return ver}
+let dirty=false,timer=null,busy=null;
+function schedule(){dirty=true;clearTimeout(timer);timer=setTimeout(flush,1500)}
+async function flush(){clearTimeout(timer);if(!ME||!dirty)return;dirty=false;const uid=ME.uid;
+ const run=async()=>{try{st("保存中…");await push(uid);st("アカウントに保存済み")}catch(e){dirty=true;st("アカウントに保存できませんでした（この端末には保存済み）")}};busy=(busy||Promise.resolve()).then(run);return busy}
+Storage.prototype.setItem=function(k,v){_origSet.call(this,k,v);if(this===localStorage&&KEYS.includes(k)&&ME&&!applying)schedule()};
+addEventListener("pagehide",()=>{if(dirty)flush()});document.addEventListener("visibilitychange",()=>{if(document.hidden&&dirty)flush()});
+let applying=false;
+function apply(data){applying=true;for(const k of KEYS){if(data[k]==null)LS.del(k);else LS.set(k,data[k])}applying=false}
+const localHas=()=>KEYS.some(k=>{const v=LS.get(k);if(!v)return false;try{const o=JSON.parse(v);return Array.isArray(o)?o.some(Boolean):(o&&((o.fav&&o.fav.length)||Object.values(o.hist||{}).some(l=>l&&l.length)))}catch(e){return true}});
+const same=data=>KEYS.every(k=>(LS.get(k)??null)===(data[k]??null));
+function choose(){return new Promise(res=>{const d=document.createElement("div");d.id="lgdlg";d.innerHTML=`<div class="pn" role="dialog" aria-modal="true"><h3>どちらのメモリを使いますか？</h3>
+<p class="sm">このアカウントにはすでにメモリが保存されていて、この端末のメモリと違います。</p>
+<div class="row" style="flex-direction:column;align-items:stretch"><button type="button" class="run" data-c="acc">アカウントのメモリを使う（この端末の分は控えを残して置き換え）</button>
+<button type="button" class="btn2" data-c="dev">この端末のメモリでアカウントを上書きする</button></div></div>`;document.body.appendChild(d);
+ d.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;d.remove();res(b.dataset.c)})})}
+async function startSync(u){const uid=u.uid;st("アカウントを確認中…");let R;
+ try{R=await pull(uid)}catch(e){st("アカウントを読めませんでした（この端末の保存で動きます）");return}
+ const known=LS.get("shinsen-sim-sync-uid")===uid;
+ if(!R){if(localHas()){await push(uid);st("この端末のメモリをアカウントに取り込みました")}else st("アカウントに保存済み");LS.set("shinsen-sim-sync-uid",uid);watch(uid);return}
+ if(same(R.data)){LS.set("shinsen-sim-sync-uid",uid);LS.set("shinsen-sim-sync-ver",String(R.meta.ver));st("アカウントと同じです");watch(uid);return}
+ let c="acc";
+ if(!known&&localHas())c=await choose();
+ else if(known&&+(LS.get("shinsen-sim-sync-ver")||0)>=R.meta.ver)c="dev";// この端末のほうが新しい（オフラインで変えた）
+ if(c==="dev"){await push(uid);LS.set("shinsen-sim-sync-uid",uid);st("この端末のメモリをアカウントに保存しました");watch(uid);return}
+ if(localHas()&&!known)KEYS.forEach(k=>{const v=LS.get(k);if(v!=null)LS.set(k+"-backup",v)});
+ apply(R.data);LS.set("shinsen-sim-sync-uid",uid);LS.set("shinsen-sim-sync-ver",String(R.meta.ver));
+ try{sessionStorage.setItem("shinsen-sim-sync-note","アカウントのメモリを読み込みました")}catch(e){}location.reload()}
+let unwatch=null;
+function watch(uid){if(unwatch)unwatch();unwatch=kv(uid).doc("meta").onSnapshot(s=>{if(!s.exists)return;const M=s.data();if(M.dev===DEV)return;if(+(LS.get("shinsen-sim-sync-ver")||0)>=M.ver)return;
+ let b=$("syncban");if(!b){b=document.createElement("div");b.id="syncban";document.body.appendChild(b)}b.hidden=false;
+ b.innerHTML=`<span>別の端末でメモリが更新されました。</span><button type="button" class="run" id="sbgo">読み込む</button><button type="button" class="btn2" id="sbx">あとで</button>`;
+ $("sbx").onclick=()=>b.hidden=true;$("sbgo").onclick=async()=>{await flush();const R=await pull(uid);if(R){apply(R.data);LS.set("shinsen-sim-sync-ver",String(R.meta.ver))}location.reload()}})}
+
+/* ---- 共有のオリジナル編成 ---- */
+const card=document.createElement("details");card.className="card";card.id="shfm";
+card.innerHTML=`<summary>共有のオリジナル編成（ログインした人どうし）</summary><div id="shfmb"><p class="note">ログインすると、ほかの人が登録した編成を見て、味方や敵に読み込めます。</p></div>`;
+(($("top-sim")||document.body)).appendChild(card);
+let FM=[],PROF={},unFm=null;
+async function names(ids){const need=ids.filter(id=>!(id in PROF));await Promise.all(need.map(async id=>{try{const d=await fs.doc("profiles/"+id).get();PROF[id]=d.exists?d.data().name:""}catch(e){PROF[id]=""}}))}
+function teamText(t){return(t.g||[]).map(g=>esc(g.n||"?")+(g.tt?`(${esc(g.tt)}凸)`:"")).join("・")}
+const FMV=()=>FM.filter(f=>cleanSnap(f.team));
+async function renderFm(){const box=$("shfmb");if(!ME){box.innerHTML=`<p class="note">ログインすると、ほかの人が登録した編成を見て、味方や敵に読み込めます。</p>`;return}
+ await names([...new Set(FM.map(f=>f.owner))]);
+ box.innerHTML=`<div class="ctrl"><label class="inl" for="fmnm">編成の名前 <input id="fmnm" maxlength="40" placeholder="例：伊達鉄砲・振り武勇"></label><button type="button" class="run" id="fmadd">今の味方編成を登録</button><span class="note sm" id="fmmsg"></span></div>
+ <p class="note sm">登録した編成は、ログインしたほかの人も見られます。変更・削除できるのは登録した人だけです。能力値・振り・兵学は登録した時の値で固定されます。</p>`+
+ (FMV().length?FMV().map(f=>`<div class="it" data-id="${esc(f.id)}"><b>${esc(f.name)}</b><div class="meta">登録：${esc(PROF[f.owner]||"（名前なし）")}${f.owner===ME.uid?"（あなた）":""}・${esc(f.team&&f.team.ty||"")}・${f.at?new Date(f.at).toLocaleDateString("ja-JP"):""}</div><div class="gens">${teamText(f.team||{})}</div>
+  <div class="btns"><button type="button" class="btn2" data-act="ally">味方に読み込む</button><button type="button" class="btn2" data-act="enemy">特定部隊の敵に読み込む</button>${f.owner===ME.uid||ADMIN?'<button type="button" class="btn2" data-act="del">削除</button>':""}</div></div>`).join(""):`<p class="note">まだ登録はありません。</p>`);
+ $("fmadd").onclick=async()=>{const nm=$("fmnm").value.trim();const m=$("fmmsg");if(!nm){m.textContent="名前を入れてください";return}
+  try{const t=snapshot(0);let bt=null;try{bt=readTeam(0)}catch(e){}await fs.collection("formations").add({owner:ME.uid,name:nm,team:t,bt:bt?JSON.stringify(bt):null,fr:typeof furiOn==="function"?furiOn():false,at:Date.now()});$("fmnm").value="";m.textContent="登録しました"}catch(e){m.textContent=errMsg(e)}}}
+card.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const id=b.closest(".it").dataset.id;const f=FM.find(x=>x.id===id);if(!f)return;
+ if(b.dataset.act==="del"){if(!confirmBox(`「${f.name}」を削除しますか？`))return;try{await fs.doc("formations/"+id).delete()}catch(err){alert(errMsg(err))}return}
+ const i=b.dataset.act==="ally"?0:1;
+ if(i===1){const tb=document.querySelector('#etabs .tb[data-p="pane-one"]');if(tb)tb.click()}
+ const sn=cleanSnap(f.team);if(!sn){alert("この編成は読み込めませんでした");return}restore(i,sn);syncAuto(i);[0,1,2].forEach(j=>hgFill(i,j));recalc(i);document.querySelectorAll(`#t${i} .tacin`).forEach(markTac);document.querySelectorAll(`#t${i} .gsel`).forEach(markGen);
+ if($("mn"+i))$("mn"+i).value="";const t=$("t"+i);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})});
+/* 総当たり・連戦・戦法の比較の相手に入れる */
+const BASE_NO=900000;let useFm=false;try{useFm=localStorage.getItem("shinsen-sim-usefm")==="1"}catch(e){}
+const opt=document.createElement("label");opt.className="inl";opt.id="fmuse";opt.hidden=true;
+opt.innerHTML='<input type="checkbox" id="fmusec"> 共有のオリジナル編成も相手に入れる <span class="note sm" id="fmusen"></span>';
+const tctrl=document.querySelector("#pane-tmpl .ctrl");if(tctrl)tctrl.appendChild(opt);
+$("fmusec").checked=useFm;$("fmusec").addEventListener("change",()=>{useFm=$("fmusec").checked;try{localStorage.setItem("shinsen-sim-usefm",useFm?"1":"0")}catch(e){}syncPool()});
+/* ほかの人の登録データは信用しない：武将・特性・戦法は一覧にあるものだけ、数値は範囲内に直して作り直す */
+const fin=(v,lo,hi,d)=>{v=+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
+const plain=x=>String(x??"").replace(/[<>&"'`]/g,"").slice(0,40);
+function cleanBt(bt){try{if(!bt||!Array.isArray(bt.g)||bt.g.length!==3)return null;if(typeof TYPES!=="undefined"&&!TYPES.includes(bt.type))return null;
+ const g=bt.g.map(x=>{const G=GMAP.get(String(x&&x.name));if(!G)throw 0;
+  const tac=(Array.isArray(x.tac)?x.tac:[]).map(String).filter(n=>ENG.lib[n]||(ENG.hg&&ENG.hg(n))).slice(0,12);
+  const mods=(Array.isArray(x.mods)?x.mods:[]).filter(m=>Array.isArray(m)&&["phyOut","magOut","s"].includes(m[0])).map(m=>m.length>2?[m[0],fin(m[1],-1,100,0),fin(m[2],0,10,0)]:[m[0],fin(m[1],-1,1,0)]).slice(0,6);
+  return{name:G.n,sex:G.sex,house:G.house,fac:G.fac,traits:(Array.isArray(x.traits)?x.traits:[]).map(String).filter(t=>G.tr.includes(t)),
+   w:fin(x.w,0,1500,0),c:fin(x.c,0,1500,0),i:fin(x.i,0,1500,0),s:fin(x.s,0,1500,0),t:10000,g:fin(x.g,0,10000,0),r:fin(x.r,0,10000,0),m:fin(x.m,0,10000,0),tb:fin(x.tb,0,1,0),tac,mods}});
+ return{type:bt.type,morale:fin(bt.morale,0,200,100),g}}catch(e){return null}}
+function cleanSnap(m){if(!m||!Array.isArray(m.g)||m.g.length!==3)return null;const S=v=>String(v??"").slice(0,60);
+ return{ty:S(m.ty),mo:S(m.mo),au:!!m.au,mx:!!m.mx,lv:S(m.lv),tlon:!!m.tlon,seon:!!m.seon,kaon:!!m.kaon,fkon:!!m.fkon,fl:S(m.fl),lk:S(m.lk),
+  g:m.g.map(e=>{const o={n:S(e&&e.n),tt:S(e&&e.tt),x:[0,1,2,3].map(k=>S(e&&Array.isArray(e.x)?e.x[k]:""))};["w","c","i","s","g","r","m","aw","ai","ac","as"].forEach(k=>o[k]=S(e&&e[k]));return o})}}
+function syncPool(){for(let k=TEMPL.length-1;k>=0;k--)if(TEMPL[k].shared)TEMPL.splice(k,1);
+ const ok=FM.map(f=>{let bt=null;try{bt=typeof f.bt==="string"?JSON.parse(f.bt):null}catch(e){}bt=cleanBt(bt);return bt?Object.assign({},f,{btO:bt,snapO:cleanSnap(f.team)}):null}).filter(Boolean);
+ if(ME&&useFm)ok.forEach((f,k)=>{const bt=f.btO;TEMPL.push({no:BASE_NO+k,tier:"共有",fam:"共有："+plain(f.name),type:bt.type,shared:true,custom:bt,snap:f.snapO,note:"共有のオリジナル編成（登録："+plain(PROF[f.owner]||"名前なし")+"）",
+  g:bt.g.map(g=>[g.name,g.tac[1]||"",g.tac[2]||"",(g.w>=g.i?"武勇":"知略"),""])})});
+ opt.hidden=!ME;$("fmusen").textContent=ME?`（${ok.length}件）`:"";if($("cbnm0"))try{cmbInfo()}catch(e){}}
+function watchFm(){if(unFm)unFm();unFm=fs.collection("formations").orderBy("at","desc").limit(200).onSnapshot(s=>{FM=s.docs.map(d=>Object.assign({id:d.id},d.data()));renderFm().then(syncPool)},e=>{$("shfmb").innerHTML=`<p class="note">共有編成を読めませんでした。</p>`})}
+
+/* ---- ログイン状態 ---- */
+auth.onAuthStateChanged(async u=>{ME=u;MYNAME="";ADMIN=false;
+ if(u){try{const p=await fs.doc("profiles/"+u.uid).get();MYNAME=p.exists?p.data().name:""}catch(e){}
+  try{ADMIN=(await fs.doc("admins/"+u.uid).get()).exists}catch(e){}}
+ renderBar();
+ try{const n=sessionStorage.getItem("shinsen-sim-sync-note");if(n){sessionStorage.removeItem("shinsen-sim-sync-note");st(n)}}catch(e){}
+ if(u){startSync(u);watchFm()}else{if(unwatch)unwatch();if(unFm)unFm();FM=[];renderFm();syncPool()}});
+window.SIMSYNC={auth,fs,flush,state:()=>({ME,ADMIN,FM})};
 })();
 </script>
 </body></html>
