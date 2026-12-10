@@ -1,0 +1,51 @@
+# 共有のオリジナル編成を勝率表に自動反映する（15分ごと）
+# 鍵（Firebase のサービスアカウント）は Settings → Secrets and variables → Actions の FIREBASE_SA に入れる
+name: shared-rr
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: '変化がなくても全部作り直す'
+        type: boolean
+        default: false
+  push:
+    paths: ['index.html']
+concurrency:
+  group: shared-rr
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: write   # 定期実行が60日で止まらないようにするため（下の keepalive）
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    defaults:
+      run:
+        working-directory: tools/shared-rr
+    env:
+      FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+      RR_INDEX: ${{ github.workspace }}/index.html
+      RR_FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.full && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: 計算が要るか調べる
+        id: chk
+        run: node run.js check
+      - name: ブラウザの用意
+        if: steps.chk.outputs.need == '1'
+        run: npx playwright install --with-deps chromium
+      - name: 計算して Firestore に書く
+        if: steps.chk.outputs.need == '1'
+        run: node run.js run
+      - name: 定期実行を止めない（60日動きがないと GitHub が止めるため）
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/shared-rr.yml/enable" || true
