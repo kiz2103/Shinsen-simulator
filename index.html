@@ -1,4 +1,4 @@
-<!doctype html><html><head><title>真戦 シミュレーター v239</title><script id="theme-early">try{if(localStorage.getItem("shinsen-sim-theme-v1")==="light"){document.documentElement.dataset.theme="light";document.documentElement.setAttribute("data-x","light")}}catch(e){}</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.tacw{display:flex;flex-direction:column;gap:3px;min-width:0}.tacw select.tlvsel{font-size:14px;padding:2px 4px;max-width:100%;background:#100d09;color:#f3e6c4;border:1px solid #5a4624;border-radius:4px}.tacw select.tlvsel.low{border-color:#d4a845;color:#ffd36b}
+<!doctype html><html><head><title>真戦 シミュレーター v240</title><script id="theme-early">try{if(localStorage.getItem("shinsen-sim-theme-v1")==="light"){document.documentElement.dataset.theme="light";document.documentElement.setAttribute("data-x","light")}}catch(e){}</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.tacw{display:flex;flex-direction:column;gap:3px;min-width:0}.tacw select.tlvsel{font-size:14px;padding:2px 4px;max-width:100%;background:#100d09;color:#f3e6c4;border:1px solid #5a4624;border-radius:4px}.tacw select.tlvsel.low{border-color:#d4a845;color:#ffd36b}
 </style><style id="menu213">
 .hbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hbar h1{margin:0}
 .hmb{appearance:none;font-size:24px;line-height:1;width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;flex:none}
@@ -344,7 +344,7 @@ html:not([data-x]) .gcard.lead{box-shadow:inset 4px 0 0 var(--accent)}
 </style>
 <div class="wrap">
 <header>
-  <div class="hbar"><button type="button" class="hmb" id="hmb" aria-label="メニュー" aria-expanded="false" aria-controls="hmenu">☰</button><h1>真戦 シミュレーター <span class="simver" id="simver">v239</span></h1><span class="hmode" id="hmode">編成シミュレーター</span></div>
+  <div class="hbar"><button type="button" class="hmb" id="hmb" aria-label="メニュー" aria-expanded="false" aria-controls="hmenu">☰</button><h1>真戦 シミュレーター <span class="simver" id="simver">v240</span></h1><span class="hmode" id="hmode">編成シミュレーター</span></div>
   <nav class="hmenu" id="hmenu" hidden><button type="button" data-m="sim">編成シミュレーター</button><button type="button" data-m="land">NPC土地シミュレーター</button><button type="button" data-m="data">データ</button></nav>
   <p class="lead">上で味方と敵の編成を入れ、下のタブで対戦のしかたを選びます。武将名をタップすると候補が出ます。凸は扇（タップした数まで紅く光ります）、ステータスの振りと兵学は「ステ・兵学」から入れます。</p>
   <p class="hw-top" role="note"><b>⚠ スマホの方へ</b>：計算中にブラウザを裏に回す・画面を消すと計算が止まります。結果が出るまでこの画面を開いたままにしてください。</p>
@@ -5117,6 +5117,18 @@ if(typeof renderRR==="function"){const o=renderRR;window.renderRR=renderRR=funct
 })();
 </script>
 <style id="ui239">.site239{display:inline-block;font-size:11px!important;font-weight:600;opacity:.8;border:1px dashed currentColor!important;border-radius:999px;padding:0 7px!important;background:transparent!important;white-space:nowrap;margin-left:2px}</style>
+<style id="ui240">/* v240（作者依頼 2026-12-10）: ①ステ・兵学などの別画面を開いている間は下の「試算する」を出さない ②アドレスバーが下にあるブラウザで、別画面の上が画面の外に出て閉じるボタンが押せないのを直す（vh→dvh＝今見えている高さ） */
+body.sheet240 .runbar{display:none!important}
+@supports (height:100dvh){
+ .sheet,#tpk,#gpk,#lpk,.frask{top:0!important;bottom:auto!important;height:100dvh!important}
+ .sheet-pn{box-sizing:border-box;max-height:calc(100dvh - 12px)!important}
+ #tpk .pn,#gpk .pn,#lpk .pn{box-sizing:border-box;max-height:calc(100dvh - 12px)!important}
+}
+</style>
+<script id="ui240-js">/* v240: 別画面（.sheet）が開いている間は body に sheet240 を付けて、下の「試算する」を隠す */
+(function(){const chk=()=>{const on=[...document.querySelectorAll(".sheet")].some(e=>!e.hidden&&e.offsetParent!==null||(!e.hidden&&getComputedStyle(e).display!=="none"));document.body.classList.toggle("sheet240",on)};
+new MutationObserver(chk).observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden"],childList:true});chk()})();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
