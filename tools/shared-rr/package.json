@@ -1,0 +1,7 @@
+{
+  "name": "shared-rr",
+  "private": true,
+  "description": "共有のオリジナル編成を勝率表に自動反映する（GitHub Actions）",
+  "scripts": { "check": "node run.js check", "run": "node run.js run" },
+  "dependencies": { "firebase-admin": "12.7.0", "playwright": "1.63.0" }
+}
