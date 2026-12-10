@@ -1,4 +1,4 @@
-<!doctype html><html><head><title>真戦 シミュレーター v238</title><script id="theme-early">try{if(localStorage.getItem("shinsen-sim-theme-v1")==="light"){document.documentElement.dataset.theme="light";document.documentElement.setAttribute("data-x","light")}}catch(e){}</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.tacw{display:flex;flex-direction:column;gap:3px;min-width:0}.tacw select.tlvsel{font-size:14px;padding:2px 4px;max-width:100%;background:#100d09;color:#f3e6c4;border:1px solid #5a4624;border-radius:4px}.tacw select.tlvsel.low{border-color:#d4a845;color:#ffd36b}
+<!doctype html><html><head><title>真戦 シミュレーター v239</title><script id="theme-early">try{if(localStorage.getItem("shinsen-sim-theme-v1")==="light"){document.documentElement.dataset.theme="light";document.documentElement.setAttribute("data-x","light")}}catch(e){}</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.tacw{display:flex;flex-direction:column;gap:3px;min-width:0}.tacw select.tlvsel{font-size:14px;padding:2px 4px;max-width:100%;background:#100d09;color:#f3e6c4;border:1px solid #5a4624;border-radius:4px}.tacw select.tlvsel.low{border-color:#d4a845;color:#ffd36b}
 </style><style id="menu213">
 .hbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hbar h1{margin:0}
 .hmb{appearance:none;font-size:24px;line-height:1;width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;flex:none}
@@ -344,7 +344,7 @@ html:not([data-x]) .gcard.lead{box-shadow:inset 4px 0 0 var(--accent)}
 </style>
 <div class="wrap">
 <header>
-  <div class="hbar"><button type="button" class="hmb" id="hmb" aria-label="メニュー" aria-expanded="false" aria-controls="hmenu">☰</button><h1>真戦 シミュレーター <span class="simver" id="simver">v238</span></h1><span class="hmode" id="hmode">編成シミュレーター</span></div>
+  <div class="hbar"><button type="button" class="hmb" id="hmb" aria-label="メニュー" aria-expanded="false" aria-controls="hmenu">☰</button><h1>真戦 シミュレーター <span class="simver" id="simver">v239</span></h1><span class="hmode" id="hmode">編成シミュレーター</span></div>
   <nav class="hmenu" id="hmenu" hidden><button type="button" data-m="sim">編成シミュレーター</button><button type="button" data-m="land">NPC土地シミュレーター</button><button type="button" data-m="data">データ</button></nav>
   <p class="lead">上で味方と敵の編成を入れ、下のタブで対戦のしかたを選びます。武将名をタップすると候補が出ます。凸は扇（タップした数まで紅く光ります）、ステータスの振りと兵学は「ステ・兵学」から入れます。</p>
   <p class="hw-top" role="note"><b>⚠ スマホの方へ</b>：計算中にブラウザを裏に回す・画面を消すと計算が止まります。結果が出るまでこの画面を開いたままにしてください。</p>
@@ -2123,7 +2123,7 @@ const GEN_OPTS=(()=>{const by={};GENS.forEach(g=>{(by[g.cost]=by[g.cost]||[]).pu
  return `<option value="">（手入力）</option>`+Object.keys(by).sort((a,b)=>b-a).map(k=>`<optgroup label="コスト${k}">${by[k].sort((a,b)=>a.localeCompare(b,"ja")).map(n=>`<option>${esc(n)}</option>`).join("")}</optgroup>`).join("")})();
 const memOpts=()=>`<optgroup label="メモリ">${MEM.map((m,k)=>`<option value="m:${k}">メモリ${k+1}：${m?esc(m.name||"（名前なし）"):"（空）"}</option>`).join("")}</optgroup>`;
 const LOAD_OPTS=(()=>{let h=`<option value="">選ぶと読み込みます</option>`+memOpts();/* v166: 初期編成と戦報の再現は読み込み欄から外した（作者指示 2026-11-25）。データ自体は残す */
- ["0","0.5","1","2","3","4","5"].forEach(t=>{const l=TEMPL.filter(x=>x.tier===t);h+=`<optgroup label="テンプレ Tier${t}">${l.map(x=>`<option value="t:${x.no}">${x.no}. ${x.g.map(g=>g[0]).join("・")}（${x.type}）</option>`).join("")}</optgroup>`});return h})();
+ ["0","0.5","1","2","3","4","5"].forEach(t=>{const l=TEMPL.filter(x=>x.tier===t);h+=`<optgroup label="テンプレ Tier${t}">${l.map(x=>`<option value="t:${x.no}">${x.no}. ${x.g.map(g=>g[0]).join("・")}（${x.type}${x.site!=null?"・サイト"+x.site:""}）</option>`).join("")}</optgroup>`});return h})();
 const $=id=>document.getElementById(id);
 const num=id=>parseFloat($(id).value)||0;
 
@@ -2521,12 +2521,12 @@ function chList(){if(!CH_LAST||!$("chlist"))return;const {S,pc,minDef}=CH_LAST,f
  let a=Object.keys(S.face).map(no=>({t:TEMPL.find(x=>x.no===+no),face:S.face[no],stop:S.stop[no]||0})).filter(x=>x.t&&x.face>=min&&(!f.rel||relOf(my,x.t.type)===f.rel)&&(!f.ty||x.t.type===f.ty)&&(!f.st||styleOf(x.t)===f.st));
  const K={stop:(p,q)=>q.stop/q.face-p.stop/p.face||q.face-p.face,safe:(p,q)=>p.stop/p.face-q.stop/q.face||q.face-p.face,face:(p,q)=>q.face-p.face,no:(p,q)=>p.t.no-q.t.no};
  a.sort(K[f.sort]||K.stop);
- const it=x=>`<div class="swi"><div class="swh"><b>No.${x.t.no}</b><span class="tag">Tier${x.t.tier}</span><span class="tag">${esc(x.t.type)}</span><span class="tag">${styleOf(x.t)}</span><span class="nm">${x.t.g.map(g=>esc(g[0])).join("・")}</span></div><div class="swnum"><span>止められた率 <b>${pc(x.stop/x.face)}%</b></span><span>当たった回数 <b>${x.face.toLocaleString()}</b></span></div></div>`;
+ const it=x=>`<div class="swi"><div class="swh"><b>No.${x.t.no}</b><span class="tag">Tier${x.t.tier}</span>${x.t.site!=null?`<span class="tag site239">サイト${x.t.site}</span>`:""}<span class="tag">${esc(x.t.type)}</span><span class="tag">${styleOf(x.t)}</span><span class="nm">${x.t.g.map(g=>esc(g[0])).join("・")}</span></div><div class="swnum"><span>止められた率 <b>${pc(x.stop/x.face)}%</b></span><span>当たった回数 <b>${x.face.toLocaleString()}</b></span></div></div>`;
  $("chlist").innerHTML=`<p class="note sm">${a.length}編成を表示。</p>`+(a.length?`<div class="swl">${a.slice(0,TOP).map(it).join("")}</div>${a.length>TOP?`<details class="more"><summary>残り${a.length-TOP}編成を表示</summary><div class="swl">${a.slice(TOP).map(it).join("")}</div></details>`:""}`:`<p class="note">条件に合う編成がありません。</p>`)}
 function renderSweep(out,N,opt){
  const avg=k=>out.reduce((a,x)=>a+x[k],0)/out.length;const p=x=>(x*100).toFixed(1);
  const sorted=out.slice().sort((a,b)=>(a.w-a.l)-(b.w-b.l));const myType=$("ty0").value;
- const item=x=>`<div class="swi"><div class="swh"><b>No.${x.t.no}</b><span class="tag">Tier${x.t.tier}</span><span class="tag">${esc(x.t.type)}</span><span class="tag">${styleOf(x.t)}</span><span class="nm">${x.t.g.map(g=>esc(g[0])).join("・")}</span></div>
+ const item=x=>`<div class="swi"><div class="swh"><b>No.${x.t.no}</b><span class="tag">Tier${x.t.tier}</span>${x.t.site!=null?`<span class="tag site239">サイト${x.t.site}</span>`:""}<span class="tag">${esc(x.t.type)}</span><span class="tag">${styleOf(x.t)}</span><span class="nm">${x.t.g.map(g=>esc(g[0])).join("・")}</span></div>
    <div class="note sm">${x.t.g.map(g=>esc(g[1]+"/"+g[2])).join("｜")}</div>
    <div class="wbar" role="img" aria-label="勝ち${p(x.w)}% 引分${p(x.d)}% 負け${p(x.l)}%"><i class="w" style="width:${p(x.w)}%"></i><i class="d" style="width:${p(x.d)}%"></i><i class="l" style="width:${p(x.l)}%"></i></div>
    <div class="swnum"><span>勝ち <b>${p(x.w)}%</b></span><span>引分 <b>${p(x.d)}%</b></span><span>負け <b>${p(x.l)}%</b></span><span>自軍残り <b>${Math.round(x.my).toLocaleString()}</b></span><span>自軍戦死 <b>${Math.round(x.dead).toLocaleString()}</b></span><span>敵残り <b>${Math.round(x.en).toLocaleString()}</b></span></div>
@@ -2955,7 +2955,7 @@ function renderRR(){
  const rows=D.rows.slice().sort((a,b)=>b.w-a.w||a.l-b.l);rows.forEach((r,k)=>r.rank=k+1);
  const byNo=no=>T.find(t=>t.no===no);
  const nm=t=>t.g.map(g=>esc(g[0])).join("・");
- const tr=r=>{const t=T[r.i],wo=byNo(r.worst[0]);return `<tr><td>${r.rank}</td><td>No.${t.no}</td><td>${esc(t.fam)}</td><td>${esc(t.type)}</td><td><b>${nm(t)}</b><div class="note sm">${t.g.map(g=>esc(g[1]+"/"+g[2])).join("｜")}　Tier${t.tier}</div></td><td><b>${p(r.w)}%</b></td><td>${p(r.d)}%</td><td>${p(r.l)}%</td><td>${r.my.toLocaleString()}</td><td>No.${wo.no} ${nm(wo)}（負け${Math.round(r.worst[1]*100)}%）</td></tr>`};
+ const tr=r=>{const t=T[r.i],wo=byNo(r.worst[0]);return `<tr><td>${r.rank}</td><td>No.${t.no}</td><td>${esc(t.fam)}</td><td>${esc(t.type)}</td><td><b>${nm(t)}</b><div class="note sm">${t.g.map(g=>esc(g[1]+"/"+g[2])).join("｜")}　Tier${t.tier}${t.site!=null?`（サイト${t.site}）`:""}</div></td><td><b>${p(r.w)}%</b></td><td>${p(r.d)}%</td><td>${p(r.l)}%</td><td>${r.my.toLocaleString()}</td><td>No.${wo.no} ${nm(wo)}（負け${Math.round(r.worst[1]*100)}%）</td></tr>`};
  const head=`<tr><th>順位</th><th>No</th><th>勢力</th><th>兵種</th><th>編成</th><th>勝ち</th><th>引分</th><th>負け</th><th>自軍残り</th><th>最も苦手な相手</th></tr>`;
  const fams=[];const seen=new Set();rows.forEach(r=>{const f=T[r.i].fam;if(!seen.has(f)){seen.add(f);fams.push(r)}});
  $("rrcond").innerHTML=hg?"いま表示中：<b>兵学あり・振りあり</b>（テンプレに書かれたメイン・サブ兵学と、テンプレの振りを上限まで。計算はシミュv229、2026-12-09）":"いま表示中：<b>兵学なし・振り0</b>（計算はシミュv124、2026-11-19）";
@@ -2970,7 +2970,7 @@ function renderTmpl(){
  const q=($("tq").value||"").trim();
  const list=TEMPL.filter(t=>!q||t.fam.includes(q)||t.type.includes(q)||t.g.some(g=>[g[0],g[1],g[2],g[4]||""].some(v=>v.includes(q))));
  $("tcount").textContent=`${list.length}／${TEMPL.length}編成`;
- $("tmpllist").innerHTML=list.map(t=>`<div class="tpl"><div class="tplh"><b>No.${t.no}</b><span class="tag">Tier${t.tier}</span>${t.fam?`<span class="tag">${esc(t.fam)}</span>`:""}<span class="tag">${esc(t.type)}</span>
+ $("tmpllist").innerHTML=list.map(t=>`<div class="tpl"><div class="tplh"><b>No.${t.no}</b><span class="tag">Tier${t.tier}</span>${t.site!=null?`<span class="tag site239">サイト${t.site}</span>`:""}${t.fam?`<span class="tag">${esc(t.fam)}</span>`:""}<span class="tag">${esc(t.type)}</span>
   <button class="btn2" type="button" data-tp="${t.no}">敵軍に読み込む</button></div>
   ${t.g.map((g,k)=>`<div class="tplg"><b>${k?"":"★"}${esc(g[0])}</b><span>${esc(g[1])}／${esc(g[2])}</span><i>振り ${esc(g[3]||"")}</i>${g[4]?`<i>兵学 ${esc(g[4])}</i>`:""}</div>`).join("")}
   ${t.note?`<p class="note sm">${esc(t.note)}</p>`:""}</div>`).join("");
@@ -4147,7 +4147,7 @@ function list(){D.querySelectorAll("[data-src]").forEach(b=>b.classList.toggle("
   $("lpkn").textContent=`保存した編成 ${n}件（メモリは「部隊の設定」から保存できます）`}
  else{const q=$("lpkq").value.trim();
   const a=TEMPL.filter(x=>(!fr.size||fr.has(x.tier))&&(!fy.size||fy.has(x.type))&&(!q||x.g.some(g=>g.slice(0,3).some(s=>String(s).includes(q)))||(x.fam||"").includes(q)));n=a.length;
-  h=a.map(x=>`<div class="li${cur==="t:"+x.no?" now":""}" data-k="t:${x.no}"><div class="lh"><b>No.${x.no}</b><span class="tg">Tier${e2(x.tier)}</span><span class="tg">${e2(x.type)}</span><span class="nm sm">${e2(x.fam||"")}</span></div>
+  h=a.map(x=>`<div class="li${cur==="t:"+x.no?" now":""}" data-k="t:${x.no}"><div class="lh"><b>No.${x.no}</b><span class="tg">Tier${e2(x.tier)}</span>${x.site!=null?`<span class="tag site239">サイト${x.site}</span>`:""}<span class="tg">${e2(x.type)}</span><span class="nm sm">${e2(x.fam||"")}</span></div>
   <div class="lg">${x.g.map((g,j)=>`<div class="lgi">${km(g[0])}<div><span class="rl">${j?"副将":"大将"}</span><b>${e2(g[0])}</b><div class="tc">${e2(g[1]||"")}・${e2(g[2]||"")}</div></div></div>`).join("")}</div></div>`).join("");
   $("lpkn").textContent=`${n}編成`}
  $("lpkl").innerHTML=h||`<p class="note">当てはまる編成がありません。</p>`;$("lpkl").scrollTop=0}
@@ -4178,7 +4178,7 @@ window.renderTmpl=renderTmpl=function(){
  const q=($("tq").value||"").trim();
  const list=TEMPL.filter(t=>!q||t.fam.includes(q)||t.type.includes(q)||t.g.some(g=>[g[0],g[1],g[2],g[4]||""].some(v=>v.includes(q))));
  $("tcount").textContent=`${list.length}／${TEMPL.length}編成`;
- $("tmpllist").innerHTML=list.map(t=>`<div class="tpl tpl220"><div class="tplh"><b>No.${t.no}</b><span class="tag">Tier${t.tier}</span>${t.fam?`<span class="tag">${esc(t.fam)}</span>`:""}<span class="tag">${esc(t.type)}</span>
+ $("tmpllist").innerHTML=list.map(t=>`<div class="tpl tpl220"><div class="tplh"><b>No.${t.no}</b><span class="tag">Tier${t.tier}</span>${t.site!=null?`<span class="tag site239">サイト${t.site}</span>`:""}${t.fam?`<span class="tag">${esc(t.fam)}</span>`:""}<span class="tag">${esc(t.type)}</span>
   <button class="btn2" type="button" data-tp="${t.no}">敵軍に読み込む</button></div>
   ${t.g.map((g,k)=>`<div class="tg220">${km(g[0])}<div class="tgm"><div class="tgn"><span class="rl">${k?"副将":"大将"}</span><b>${esc(g[0])}</b><span class="tgt">${esc(g[1])}／${esc(g[2])}</span></div><div class="tgs">${g[3]?`<span class="fu">振り ${esc(g[3])}</span>`:""}${hgPill(g[4])}</div></div></div>`).join("")}
   ${t.note?`<p class="note sm">${esc(t.note)}</p>`:""}</div>`).join("")};
@@ -4197,11 +4197,11 @@ window.renderRR=renderRR=function(){
  const worst=r=>{const wo=byNo(r.worst[0]);return `No.${wo.no} ${nm(wo)}（負け${Math.round(r.worst[1]*100)}%）`};
  let block;
  if(rrv==="b"){/* 案B：2段の行（上段に順位と数字、下段に3人と戦法） */
-  block=list=>`<div class="rrb">${list.map(r=>{const t=T[r.i];return `<div class="rrbr"><div class="rrb1"><b class="rk">${r.rank}</b><span class="no">No.${t.no}</span><span class="tag">${esc(t.type)}</span><span class="tag">${esc(t.fam)}</span><span class="tag">Tier${t.tier}</span><span class="wdl">${wdl(r)}</span></div>${gens(t)}<div class="rrb3 note sm">自軍残り ${r.my.toLocaleString()}　苦手：${worst(r)}</div></div>`}).join("")}</div>`}
+  block=list=>`<div class="rrb">${list.map(r=>{const t=T[r.i];return `<div class="rrbr"><div class="rrb1"><b class="rk">${r.rank}</b><span class="no">No.${t.no}</span><span class="tag">${esc(t.type)}</span><span class="tag">${esc(t.fam)}</span><span class="tag">Tier${t.tier}</span>${t.site!=null?`<span class="tag site239">サイト${t.site}</span>`:""}<span class="wdl">${wdl(r)}</span></div>${gens(t)}<div class="rrb3 note sm">自軍残り ${r.my.toLocaleString()}　苦手：${worst(r)}</div></div>`}).join("")}</div>`}
  else if(rrv==="c"){/* 案C：要点だけの表、タップで詳しく */
-  block=list=>`<div class="rrc">${list.map(r=>{const t=T[r.i];return `<details class="rrcr"><summary><b class="rk">${r.rank}</b><span class="nm">${nm(t)}</span><b class="cw">${p(r.w)}%</b></summary><div class="rrcd"><div class="rrb1"><span class="no">No.${t.no}</span><span class="tag">${esc(t.type)}</span><span class="tag">${esc(t.fam)}</span><span class="tag">Tier${t.tier}</span></div>${gens(t)}<div class="wdl">${wdl(r)}</div>${bar(r)}<div class="note sm">自軍残り ${r.my.toLocaleString()}　苦手：${worst(r)}</div></div></details>`}).join("")}</div>`}
+  block=list=>`<div class="rrc">${list.map(r=>{const t=T[r.i];return `<details class="rrcr"><summary><b class="rk">${r.rank}</b><span class="nm">${nm(t)}</span><b class="cw">${p(r.w)}%</b></summary><div class="rrcd"><div class="rrb1"><span class="no">No.${t.no}</span><span class="tag">${esc(t.type)}</span><span class="tag">${esc(t.fam)}</span><span class="tag">Tier${t.tier}</span>${t.site!=null?`<span class="tag site239">サイト${t.site}</span>`:""}</div>${gens(t)}<div class="wdl">${wdl(r)}</div>${bar(r)}<div class="note sm">自軍残り ${r.my.toLocaleString()}　苦手：${worst(r)}</div></div></details>`}).join("")}</div>`}
  else{/* 案A：カード（PCは2〜3列、スマホは1列） */
-  block=list=>`<div class="rra">${list.map(r=>{const t=T[r.i];return `<div class="rrac"><div class="rrb1"><b class="rk">${r.rank}位</b><span class="no">No.${t.no}</span><span class="tag">${esc(t.type)}</span><span class="tag">${esc(t.fam)}</span><span class="tag">Tier${t.tier}</span></div>${gens(t)}<div class="wdl">${wdl(r)}</div>${bar(r)}<dl class="ldd"><div><dt>自軍残り</dt><dd>${r.my.toLocaleString()}</dd></div><div class="wide"><dt>最も苦手な相手</dt><dd>${worst(r)}</dd></div></dl></div>`}).join("")}</div>`}
+  block=list=>`<div class="rra">${list.map(r=>{const t=T[r.i];return `<div class="rrac"><div class="rrb1"><b class="rk">${r.rank}位</b><span class="no">No.${t.no}</span><span class="tag">${esc(t.type)}</span><span class="tag">${esc(t.fam)}</span><span class="tag">Tier${t.tier}</span>${t.site!=null?`<span class="tag site239">サイト${t.site}</span>`:""}</div>${gens(t)}<div class="wdl">${wdl(r)}</div>${bar(r)}<dl class="ldd"><div><dt>自軍残り</dt><dd>${r.my.toLocaleString()}</dd></div><div class="wide"><dt>最も苦手な相手</dt><dd>${worst(r)}</dd></div></dl></div>`}).join("")}</div>`}
  const fams=[];const seen=new Set();rows.forEach(r=>{const f=T[r.i].fam;if(!seen.has(f)){seen.add(f);fams.push(r)}});
  $("rrcond").innerHTML=hg?"いま表示中：<b>兵学あり・振りあり</b>（テンプレに書かれたメイン・サブ兵学と、テンプレの振りを上限まで。計算はシミュv229、2026-12-09）":"いま表示中：<b>兵学なし・振り0</b>（計算はシミュv124、2026-11-19）";
  $("rrout").innerHTML=`<div class="rrview" role="group" aria-label="表示のしかた"><span class="note sm">表示のしかた</span>${[["a","案A カード"],["b","案B 2段の行"],["c","案C タップで詳しく"]].map(([k,n])=>`<button type="button" class="chip${rrv===k?" on":""}" data-rrv="${k}">${n}</button>`).join("")}</div>
@@ -4952,11 +4952,11 @@ function show(i){const t=$("t"+i);if(!t)return;const top=t.querySelector(".team-
  const x=CUR[i]!=null&&typeof TEMPL!=="undefined"?TEMPL.find(z=>z.no===CUR[i]):null;
  if(!x){if(b)b.remove();return}
  if(!b){b=document.createElement("span");b.id="tpl235"+i;b.className="tpl235";const s=top.querySelector("strong");s?s.after(b):top.prepend(b)}
- b.innerHTML=`テンプレ No.${x.no} ${tierTag(x.tier)}`}
+ b.innerHTML=`テンプレ No.${x.no} ${tierTag(x.tier)}${x.site!=null?` <span class="site239">サイト${x.site}</span>`:""}`}
 if(typeof load==="function"){const o=load;window.load=load=function(i,key){const r=o.apply(this,arguments);try{quiet=Date.now();CUR[i]=typeof key==="string"&&key.startsWith("t:")?+key.slice(2):null;show(i)}catch(e){}return r}}
 [0,1].forEach(i=>{const t=$("t"+i);if(t)t.addEventListener("input",e=>{if(Date.now()-quiet<800)return;if(e.target.matches&&e.target.matches('input[id^="n"],input.tacin')&&CUR[i]!=null){CUR[i]=null;show(i)}})});
 if(typeof runRender==="function"){const o=runRender;window.runRender=runRender=function(){o.apply(this,arguments);try{const x=CUR[1]!=null?TEMPL.find(z=>z.no===CUR[1]):null;if(!x)return;const h=$("res").querySelector("h2");if(!h)return;
- const p=document.createElement("p");p.className="tplres235";p.innerHTML=`敵軍：テンプレ No.${x.no} ${tierTag(x.tier)} <span class="note sm">${x.g.map(g=>esc(g[0])).join("・")}</span>`;h.after(p)}catch(e){}}}
+ const p=document.createElement("p");p.className="tplres235";p.innerHTML=`敵軍：テンプレ No.${x.no} ${tierTag(x.tier)}${x.site!=null?` <span class="site239">サイト${x.site}</span>`:""} <span class="note sm">${x.g.map(g=>esc(g[0])).join("・")}</span>`;h.after(p)}catch(e){}}}
 })();
 </script>
 <style id="oppsel">#oppsel{margin:8px 0;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--panel,transparent)}
@@ -5116,6 +5116,7 @@ try{$("swt").addEventListener("change",()=>all(cur()))}catch(e){}
 if(typeof renderRR==="function"){const o=renderRR;window.renderRR=renderRR=function(){const tt=+(($("rrtt")||{}).value||cur());all(tt);try{return o.apply(this,arguments)}finally{all(cur())}}}
 })();
 </script>
+<style id="ui239">.site239{display:inline-block;font-size:11px!important;font-weight:600;opacity:.8;border:1px dashed currentColor!important;border-radius:999px;padding:0 7px!important;background:transparent!important;white-space:nowrap;margin-left:2px}</style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
