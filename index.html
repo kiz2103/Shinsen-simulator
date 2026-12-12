@@ -1,4 +1,4 @@
-<!doctype html><html><head><title>真戦 シミュレーター v249</title><script id="theme-early">try{if(localStorage.getItem("shinsen-sim-theme-v1")==="light"){document.documentElement.dataset.theme="light";document.documentElement.setAttribute("data-x","light")}}catch(e){}</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.tacw{display:flex;flex-direction:column;gap:3px;min-width:0}.tacw select.tlvsel{font-size:14px;padding:2px 4px;max-width:100%;background:#100d09;color:#f3e6c4;border:1px solid #5a4624;border-radius:4px}.tacw select.tlvsel.low{border-color:#d4a845;color:#ffd36b}
+<!doctype html><html><head><title>真戦 シミュレーター v250</title><script id="theme-early">try{if(localStorage.getItem("shinsen-sim-theme-v1")==="light"){document.documentElement.dataset.theme="light";document.documentElement.setAttribute("data-x","light")}}catch(e){}</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.tacw{display:flex;flex-direction:column;gap:3px;min-width:0}.tacw select.tlvsel{font-size:14px;padding:2px 4px;max-width:100%;background:#100d09;color:#f3e6c4;border:1px solid #5a4624;border-radius:4px}.tacw select.tlvsel.low{border-color:#d4a845;color:#ffd36b}
 </style><style id="menu213">
 .hbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hbar h1{margin:0}
 .hmb{appearance:none;font-size:24px;line-height:1;width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;flex:none}
@@ -344,7 +344,7 @@ html:not([data-x]) .gcard.lead{box-shadow:inset 4px 0 0 var(--accent)}
 </style>
 <div class="wrap">
 <header>
-  <div class="hbar"><button type="button" class="hmb" id="hmb" aria-label="メニュー" aria-expanded="false" aria-controls="hmenu">☰</button><h1>真戦 シミュレーター <span class="simver" id="simver">v249</span></h1><span class="hmode" id="hmode">編成シミュレーター</span></div>
+  <div class="hbar"><button type="button" class="hmb" id="hmb" aria-label="メニュー" aria-expanded="false" aria-controls="hmenu">☰</button><h1>真戦 シミュレーター <span class="simver" id="simver">v250</span></h1><span class="hmode" id="hmode">編成シミュレーター</span></div>
   <nav class="hmenu" id="hmenu" hidden><button type="button" data-m="sim">編成シミュレーター</button><button type="button" data-m="land">NPC土地シミュレーター</button><button type="button" data-m="data">データ</button></nav>
   <p class="lead">上で味方と敵の編成を入れ、下のタブで対戦のしかたを選びます。武将名をタップすると候補が出ます。凸は扇（タップした数まで紅く光ります）、ステータスの振りと兵学は「ステ・兵学」から入れます。</p>
   <p class="hw-top" role="note"><b>⚠ スマホの方へ</b>：計算中にブラウザを裏に回す・画面を消すと計算が止まります。結果が出るまでこの画面を開いたままにしてください。</p>
@@ -5248,6 +5248,11 @@ const or=LAND.render;LAND.render=function(out,S){const r=or.apply(this,arguments
  const p=document.querySelector("#ldres .ld220 > p.note");if(p)p.insertAdjacentHTML("beforeend",` <b>1戦目の相手を編成${F?F.no:""}に決めて計算しています。</b>`)}}catch(e){}return r};
 })();
 </script>
+<style id="ui250">/* v250（作者指摘 2026-12-12）: NPC土地で武将名が途中で切れる → 名前の欄は縮めず、入りきらないときは Lv のボタンを次の行へ */
+body.mode-land .gtop{flex-wrap:wrap;row-gap:6px}
+body.mode-land .gtop .gname{flex:0 0 auto!important;min-width:0}
+body.mode-land .gtop .glcard{margin-left:auto}
+</style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
