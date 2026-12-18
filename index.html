@@ -1,0 +1,187 @@
+<!doctype html><html><head><title>真戦 シミュレーター v279</title><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.tacw{display:flex;flex-direction:column;gap:3px;min-width:0}.tacw select.tlvsel{font-size:14px;padding:2px 4px;max-width:100%;background:#100d09;color:#f3e6c4;border:1px solid #5a4624;border-radius:4px}.tacw select.tlvsel.low{border-color:#d4a845;color:#ffd36b}
+</style><style id="menu213">
+.hbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hbar h1{margin:0}
+.hmb{appearance:none;font-size:24px;line-height:1;width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;flex:none}
+.hmb[aria-expanded="true"]{background:var(--ink);color:var(--panel)}
+.hmode{font-size:16px;font-weight:700;color:var(--panel);background:var(--accent);border-radius:999px;padding:3px 12px}
+.hmenu{position:absolute;z-index:60;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.22);display:flex;flex-direction:column;min-width:240px;overflow:hidden}
+.hmenu[hidden]{display:none}
+.hmenu button{appearance:none;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:18px;text-align:left;padding:14px 18px;cursor:pointer}
+.hmenu button:first-child{border-top:0}.hmenu button:hover,.hmenu button.on{background:var(--ally-soft);font-weight:700}
+body.mode-land #etabs,body.mode-land #deftabrow,body.mode-land label[for="lv0"]{display:none!important}
+.gl input{width:4.2em;font-size:17px}.gl{display:inline-flex;align-items:center;gap:4px;margin-right:10px}.glcard{margin-left:auto;margin-right:8px;font-weight:700}.glcard span{display:none}body:not(.mode-land) .glcard{display:none!important}
+</style>
+</head><body>
+<style id="gatecss">body{background:#100d09;color:#f3e6c4}
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font:15px -apple-system,BlinkMacSystemFont,sans-serif}
+#gate .gp{background:#1b160f;border:1px solid #5a4624;border-radius:12px;width:min(440px,100%);padding:20px;box-sizing:border-box}
+#gate h1{margin:0 0 8px;font-size:22px;color:#d4a845}#gate h2{margin:0 0 8px;font-size:19px;color:#d4a845}
+#gate label{display:block;margin:12px 0 4px;font-size:14px}
+#gate input{width:100%;font-size:16px;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid #5a4624;background:#100d09;color:#f3e6c4}
+#gate .sm{font-size:13px;color:#bfae8a;line-height:1.6}
+#gate .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+#gate .tabs2{display:flex;gap:6px;margin:10px 0 4px}
+#gate button{font:inherit;font-size:15px;padding:8px 16px;border-radius:6px;border:1px solid #5a4624;background:#2a2116;color:#f3e6c4;cursor:pointer}
+#gate button.on{border-color:#d4a845;color:#d4a845;font-weight:700}
+#gate button.b1{background:#d4a845;color:#1b160f;border-color:#d4a845;font-weight:700}
+#gate button:disabled{opacity:.6}
+#gate .msg{min-height:1.4em;color:#ffb36b;font-size:14px;margin-top:8px}
+#gate .gwarn{margin:12px 0 0;padding:10px 12px;border:1px solid #d4a845;border-radius:8px;background:#2a2116;font-size:14px;line-height:1.6}
+#gate .gwarn b{color:#ffd36b}
+</style>
+<div id="gate"><div class="gp"><h2>読み込み中…</h2></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>window.SIM_FIREBASE_CONFIG={"apiKey": "AIzaSyDYjKHddy3gVMjGxCR_9-ZTrml4pZp-3Wo", "authDomain": "sinsen-sim.firebaseapp.com", "projectId": "sinsen-sim", "storageBucket": "sinsen-sim.firebasestorage.app", "messagingSenderId": "36424008154", "appId": "1:36424008154:web:0461d1d3a762e5e60580e3"};</script>
+<script id="gate-js">/* 公開版の入口（2026-12-17 本人了承「計算部分はログインして承認された人にだけ配る」）
+   - このページ（GitHubに上げる index.html）には、ログイン・登録・承認待ち・管理の画面だけを置く。
+   - 承認された人（approved/{uid} がある人）と管理者（admins/{uid}）だけが Firestore の code/* を読める（ルールで制限）。
+   - code/meta = {v, n, size, sha, at, label}、code/{v}_{i} = {d: Blob}（gzipしたシミュ本体のHTMLを900KBずつ）。
+   - 受け取ったHTMLは document.open/write で読み込む（元のページと同じ順番でスクリプトが動くので、計算は今と同じ）。
+   - 端末には版ごとに1つだけ控え（IndexedDB）を持ち、版が変わるまで再ダウンロードしない。毎回、承認されているかは確かめる。 */
+(function(){
+"use strict";
+const CFG=window.SIM_FIREBASE_CONFIG,DOMAIN="shinsen-sim.invalid",CHUNK=900000;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const root=$("gate");
+const show=h=>{root.innerHTML=h};
+if(!CFG||!window.firebase){show(`<div class="gp"><h2>読み込めませんでした</h2><p>ログインの仕組みを読み込めませんでした。通信状態を確かめて、ページを読み込み直してください。</p></div>`);return}
+firebase.initializeApp(CFG);const auth=firebase.auth(),fs=firebase.firestore();
+if(window.SIM_FIREBASE_EMULATOR){auth.useEmulator(window.SIM_FIREBASE_EMULATOR.auth);const [h,p]=window.SIM_FIREBASE_EMULATOR.firestore.split(":");fs.useEmulator(h,+p);window.__EMU_SET=1}
+/* ID（2026-12-17 本人依頼「ゲーム内の名前と同じIDに」）：半角英数字と _ - の3〜20文字は今までどおり。
+   日本語などを含むIDは1〜10文字で、UTF-8の16進に「x--」を付けて擬似メールにする（メールの名前部分は64文字まで） */
+const nid=id=>String(id||"").normalize("NFKC").trim();
+const isAsc=id=>/^[A-Za-z0-9_-]{3,20}$/.test(id)&&!/^x--/i.test(id);
+const isJp=id=>!isAsc(id)&&/^[\p{L}\p{N}\p{M}_\-ー・〜]{1,10}$/u.test(id)&&/[^\x00-\x7f]/.test(id);
+const idOk=id=>isAsc(id)||isJp(id);
+const enc=id=>isAsc(id)?id.toLowerCase():"x--"+[...new TextEncoder().encode(id)].map(b=>b.toString(16).padStart(2,"0")).join("");
+const dec=l=>{if(!/^x--[0-9a-f]+$/.test(l||""))return l||"";try{return new TextDecoder().decode(new Uint8Array(l.slice(3).match(/../g).map(h=>parseInt(h,16))))}catch(e){return l}};
+const mail=id=>enc(id)+"@"+DOMAIN;
+const local=u=>u&&u.email?u.email.split("@")[0]:"";
+const idOf=u=>dec(local(u));
+const ERR={"auth/email-already-in-use":"そのIDはすでに使われています。","auth/invalid-credential":"IDかパスワードが違います。","auth/wrong-password":"IDかパスワードが違います。","auth/user-not-found":"IDかパスワードが違います。","auth/invalid-login-credentials":"IDかパスワードが違います。","auth/weak-password":"パスワードが短すぎます（8文字以上）。","auth/too-many-requests":"試行が多すぎます。しばらく待ってからもう一度お試しください。","auth/network-request-failed":"通信できませんでした。","permission-denied":"権限がありません。"};
+const errMsg=e=>ERR[e&&e.code]||("エラーが起きました（"+esc(e&&e.code||e&&e.message||e)+"）");
+let booted=false,unAp=null;
+
+/* ---- ログイン・新規登録 ---- */
+function showLogin(m){show(`<div class="gp"><h1>真戦 シミュレーター</h1>
+<p class="sm">使うにはログインが必要です。はじめての方は「新しく登録」からIDを作ってください。登録のあと、管理者が承認すると使えるようになります。</p>
+<div class="tabs2"><button type="button" class="b2 ${m==="up"?"":"on"}" data-m="in">ログイン</button><button type="button" class="b2 ${m==="up"?"on":""}" data-m="up">新しく登録</button></div>
+${m==="up"?`<p class="gwarn"><b>IDは、ゲーム内の名前と同じにしてください。</b>管理者がゲーム内の名前で確認して承認します。違う名前だと承認されないことがあります。</p>`:""}
+<label for="gid">ID${m==="up"?"（ゲーム内の名前と同じに）":""}</label><input id="gid" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20">
+<label for="gpw">パスワード（8文字以上）</label><input id="gpw" type="password" autocomplete="${m==="up"?"new-password":"current-password"}">
+${m==="up"?`<label for="gnm">表示名（共有編成でほかの人に見える名前。1〜20文字）</label><input id="gnm" maxlength="20">
+<p class="sm">IDとパスワードはメモしておいてください。メールアドレスを使わないため、パスワードを忘れると自分では再設定できません。</p>`:""}
+<div class="msg" id="gmsg" role="alert"></div>
+<div class="row"><button type="button" class="b1" id="ggo">${m==="up"?"登録する":"ログイン"}</button></div></div>`);
+ root.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>showLogin(b.dataset.m));
+ const go=async()=>{const id=nid($("gid").value),pw=$("gpw").value,nm=m==="up"?$("gnm").value.trim():"",msg=$("gmsg");
+  if(!idOk(id)){msg.textContent="IDは、半角英数字と _ - だけなら3〜20文字、日本語を含むなら10文字までにしてください（空白や記号は使えません）。";return}
+  if(pw.length<8){msg.textContent="パスワードは8文字以上にしてください。";return}
+  if(m==="up"&&(nm.length<1||nm.length>20)){msg.textContent="表示名を1〜20文字で入れてください。";return}
+  $("ggo").disabled=true;msg.textContent="";
+  try{if(m==="up"){const c=await auth.createUserWithEmailAndPassword(mail(id),pw);await fs.doc("profiles/"+c.user.uid).set({name:nm,id:enc(id),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});onUser(c.user,true)}
+   else await auth.signInWithEmailAndPassword(mail(id),pw)}catch(e){msg.textContent=errMsg(e);$("ggo").disabled=false}};
+ $("ggo").onclick=go;$("gpw").onkeydown=e=>{if(e.key==="Enter")go()}}
+async function logout(){if(unAp)unAp();await auth.signOut();location.reload()}
+
+/* ---- 承認待ち ---- */
+function showPending(u,admin){show(`<div class="gp"><h2>承認待ちです</h2>
+<p>ID <b>${esc(idOf(u))}</b> で登録済みです。管理者が承認すると使えるようになります。</p>
+<p class="sm">承認されると、この画面のままで自動的に始まります（閉じても大丈夫です。次に開いたときに始まります）。</p>
+<div class="row"><button type="button" class="b2" id="gout">ログアウト</button>${admin?'<button type="button" class="b2" id="gadm">管理</button>':""}</div></div>`);
+ $("gout").onclick=logout;if($("gadm"))$("gadm").onclick=()=>openAdmin(u);
+ if(unAp)unAp();unAp=fs.doc("approved/"+u.uid).onSnapshot(s=>{if(s.exists&&!booted){unAp();unAp=null;boot(u,admin)}},()=>{})}
+
+/* ---- 計算部分の受け取り ---- */
+const IDB=()=>new Promise((res,rej)=>{const r=indexedDB.open("shinsen-sim-code",1);r.onupgradeneeded=()=>r.result.createObjectStore("c");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function cacheGet(v){try{const db=await IDB();return await new Promise(res=>{const q=db.transaction("c").objectStore("c").get("p");q.onsuccess=()=>{const x=q.result;res(x&&x.v===v?x.b:null)};q.onerror=()=>res(null)})}catch(e){return null}}
+async function cachePut(v,b){try{const db=await IDB();await new Promise(res=>{const t=db.transaction("c","readwrite");t.objectStore("c").put({v,b},"p");t.oncomplete=res;t.onerror=res})}catch(e){}}
+async function cacheDel(){try{const db=await IDB();db.transaction("c","readwrite").objectStore("c").delete("p")}catch(e){}}
+const hex=buf=>[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const sha256=async u8=>hex(await crypto.subtle.digest("SHA-256",u8));
+async function gunzip(u8){const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"));return await new Response(s).text()}
+const cat=parts=>{const n=parts.reduce((a,p)=>a+p.length,0),o=new Uint8Array(n);let k=0;for(const p of parts){o.set(p,k);k+=p.length}return o};
+async function boot(u,admin){if(booted)return;
+ show(`<div class="gp"><h2>読み込み中…</h2><p class="sm" id="gst">計算部分を確認しています</p></div>`);const st=t=>{const e=$("gst");if(e)e.textContent=t};
+ let M;try{const m=await fs.doc("code/meta").get();M=m.exists?m.data():null}catch(e){show(`<div class="gp"><h2>読み込めませんでした</h2><p>${errMsg(e)}</p><div class="row"><button type="button" class="b2" id="gout">ログアウト</button></div></div>`);$("gout").onclick=logout;return}
+ if(!M){show(`<div class="gp"><h2>準備中です</h2><p>シミュ本体がまだアップロードされていません。</p><div class="row"><button type="button" class="b2" id="gout">ログアウト</button>${admin?'<button type="button" class="b1" id="gadm">管理（アップロード）</button>':""}</div></div>`);$("gout").onclick=logout;if($("gadm"))$("gadm").onclick=()=>openAdmin(u);return}
+ let b=await cacheGet(M.v);
+ if(!b){st("シミュ本体を受け取っています（初回と更新時だけ）");
+  try{const ds=await Promise.all(Array.from({length:M.n},(_,i)=>fs.doc("code/"+M.v+"_"+i).get()));b=cat(ds.map(d=>d.data().d.toUint8Array()))}catch(e){show(`<div class="gp"><h2>読み込めませんでした</h2><p>${errMsg(e)}</p></div>`);return}
+  if(M.sha&&await sha256(b)!==M.sha){show(`<div class="gp"><h2>読み込めませんでした</h2><p>受け取ったデータが壊れています。ページを読み込み直してください。</p></div>`);return}
+  cachePut(M.v,b)}
+ let html;try{html=await gunzip(b)}catch(e){cacheDel();show(`<div class="gp"><h2>読み込めませんでした</h2><p>このブラウザでは展開できませんでした（${esc(e.message||e)}）。ブラウザを最新にしてお試しください。</p></div>`);return}
+ booted=true;if(unAp){unAp();unAp=null}
+ window.__GATE={admin,openAdmin:()=>openAdmin(auth.currentUser),ver:M.label||M.v};
+ if(admin)addAdminButton();
+ document.open();document.write(html);document.close()}
+function addAdminButton(){const t=setInterval(()=>{const bar=document.getElementById("lgbar");if(!bar||!document.getElementById("lgout"))return;if(document.getElementById("gadmb"))return;
+ const x=document.createElement("button");x.type="button";x.className="btn2";x.id="gadmb";x.textContent="管理";x.onclick=()=>openAdmin(auth.currentUser);bar.insertBefore(x,document.getElementById("lgout"))},700)}
+
+/* ---- 管理（承認・取り消し・アップロード）。admins/{uid} がある人だけ ---- */
+const ACSS=`#gadmw{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.65);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;font:15px -apple-system,BlinkMacSystemFont,sans-serif}
+#gadmw .pn{background:#1b160f;color:#f3e6c4;border:1px solid #5a4624;border-radius:12px;width:min(760px,100%);padding:16px;box-sizing:border-box}
+#gadmw h2{margin:0 0 8px;font-size:20px}#gadmw h3{margin:18px 0 6px;font-size:17px;color:#d4a845}#gadmw .sm{font-size:13px;color:#bfae8a;line-height:1.6}
+#gadmw table{width:100%;border-collapse:collapse;font-size:14px}#gadmw td,#gadmw th{border-top:1px solid #3a2f1c;padding:6px 4px;text-align:left;vertical-align:middle}
+#gadmw button{font:inherit;font-size:14px;padding:6px 12px;border-radius:6px;border:1px solid #5a4624;background:#2a2116;color:#f3e6c4;cursor:pointer}#gadmw button.p{background:#d4a845;color:#1b160f;border-color:#d4a845;font-weight:700}
+#gadmw .ok{color:#7fd17f}#gadmw .ng{color:#ffb36b}#gadmw .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}#gadmw .msg{min-height:1.4em;color:#ffd36b}`;
+async function openAdmin(u){if(!u)return;let w=document.getElementById("gadmw");if(w)w.remove();
+ if(!document.getElementById("gadmcss")){const s=document.createElement("style");s.id="gadmcss";s.textContent=ACSS;document.head.appendChild(s)}
+ w=document.createElement("div");w.id="gadmw";w.innerHTML=`<div class="pn"><div class="row" style="justify-content:space-between"><h2>管理</h2><button type="button" id="gax">閉じる</button></div>
+<h3>登録した人と承認</h3><div class="row"><button type="button" class="p" id="gaall">承認待ちの全員を承認</button><button type="button" id="garl">読み込み直す</button><span class="msg" id="gamsg"></span></div><div id="galist" class="sm">読み込み中…</div>
+<h3>シミュ本体のアップロード</h3><p class="sm" id="gacur">今の版：確認中…</p>
+<div class="row"><input type="file" id="gaf" accept=".bin,application/octet-stream"><button type="button" class="p" id="gaup">アップロード</button></div><p class="msg" id="gaum"></p>
+<p class="sm">ファイルは作り直しのたびに Claude が渡す <b>code-版.bin</b> です。アップロードすると、承認された人が次にページを開いたときに新しい版になります。</p></div>`;
+ document.body.appendChild(w);
+ w.querySelector("#gax").onclick=()=>w.remove();w.addEventListener("click",e=>{if(e.target===w)w.remove()});
+ const am=t=>{w.querySelector("#gamsg").textContent=t};
+ let rows=[];
+ async function load(){const box=w.querySelector("#galist");box.textContent="読み込み中…";
+  try{const [P,A,AD]=await Promise.all([fs.collection("profiles").get(),fs.collection("approved").get(),fs.collection("admins").get().catch(()=>null)]);
+   const ap=new Map(A.docs.map(d=>[d.id,d.data()])),ad=new Set(AD?AD.docs.map(d=>d.id):[u.uid]);
+   const ids=new Set([...P.docs.map(d=>d.id),...ap.keys()]);const pm=new Map(P.docs.map(d=>[d.id,d.data()]));
+   rows=[...ids].map(id=>{const p=pm.get(id)||{};const t=p.updatedAt&&p.updatedAt.toDate?p.updatedAt.toDate():null;return{uid:id,name:p.name||"（表示名なし）",lid:p.id||"",ok:ap.has(id),admin:ad.has(id),t}})
+    .sort((a,b)=>(a.ok-b.ok)||((b.t||0)-(a.t||0)));
+   const n=rows.filter(r=>!r.ok&&!r.admin).length;am(`登録 ${rows.length}人・承認待ち ${n}人`);
+   box.innerHTML=rows.length?`<table><tr><th>表示名</th><th>ID</th><th>状態</th><th></th></tr>${rows.map(r=>`<tr data-u="${esc(r.uid)}"><td>${esc(r.name)}</td><td>${r.lid?esc(dec(r.lid)):`<span class="sm">（${esc(r.uid.slice(0,6))}…）</span>`}</td><td>${r.admin?'<span class="ok">管理者</span>':r.ok?'<span class="ok">承認済み</span>':'<span class="ng">承認待ち</span>'}</td><td>${r.admin?"":r.ok?'<button type="button" data-a="off">取り消す</button>':'<button type="button" class="p" data-a="on">承認</button>'}</td></tr>`).join("")}</table>
+    <p class="sm">IDが「（…）」の人は、この仕組みになってからまだログインしていない人です（ログインするとIDが出ます）。</p>`:"まだ誰も登録していません。"}catch(e){box.textContent="読み込めませんでした："+errMsg(e)}}
+ const setOk=(id,on)=>on?fs.doc("approved/"+id).set({at:firebase.firestore.FieldValue.serverTimestamp(),by:u.uid}):fs.doc("approved/"+id).delete();
+ w.querySelector("#galist").addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest("tr").dataset.u;const r=rows.find(x=>x.uid===id);
+  if(b.dataset.a==="off"&&!confirm(`「${r?r.name:id}」の承認を取り消しますか？\n次にページを開いたときから使えなくなります。`))return;
+  b.disabled=true;try{await setOk(id,b.dataset.a==="on")}catch(err){alert(errMsg(err))}load()});
+ w.querySelector("#gaall").onclick=async()=>{const p=rows.filter(r=>!r.ok&&!r.admin);if(!p.length){am("承認待ちの人はいません");return}
+  if(!confirm(`承認待ちの ${p.length}人を全員承認しますか？`))return;
+  try{for(let i=0;i<p.length;i+=400){const bt=fs.batch();p.slice(i,i+400).forEach(r=>bt.set(fs.doc("approved/"+r.uid),{at:firebase.firestore.FieldValue.serverTimestamp(),by:u.uid}));await bt.commit()}}catch(err){alert(errMsg(err))}load()};
+ w.querySelector("#garl").onclick=load;
+ async function cur(){try{const m=await fs.doc("code/meta").get();const M=m.exists?m.data():null;w.querySelector("#gacur").textContent=M?`今の版：${M.label||"?"}（${Math.round(M.size/1024)}KB、${M.at&&M.at.toDate?M.at.toDate().toLocaleString("ja-JP"):""}）`:"今の版：まだありません"}catch(e){w.querySelector("#gacur").textContent="今の版：読めませんでした"}}
+ w.querySelector("#gaup").onclick=async()=>{const f=w.querySelector("#gaf").files[0],um=w.querySelector("#gaum");if(!f){um.textContent="ファイルを選んでください";return}
+  try{um.textContent="確認中…";const b=new Uint8Array(await f.arrayBuffer());let html;try{html=await gunzip(b)}catch(e){um.textContent="このファイルはシミュ本体ではありません（展開できません）";return}
+   const lm=html.match(/<title>([^<]*)<\/title>/);if(!lm||!/ENG\.battle=function/.test(html)){um.textContent="このファイルはシミュ本体ではありません";return}
+   const sha=await sha256(b),v=sha.slice(0,16),n=Math.ceil(b.length/CHUNK);
+   const old=await fs.doc("code/meta").get();const ov=old.exists?old.data().v:null;
+   if(ov===v){um.textContent="同じ版がすでにアップロードされています";return}
+   if(!confirm(`「${lm[1]}」（${Math.round(b.length/1024)}KB）をアップロードしますか？`))return;
+   um.textContent="アップロード中…";
+   for(let i=0;i<n;i++)await fs.doc("code/"+v+"_"+i).set({d:firebase.firestore.Blob.fromUint8Array(b.slice(i*CHUNK,(i+1)*CHUNK))});
+   await fs.doc("code/meta").set({v,n,size:b.length,sha,label:lm[1],at:firebase.firestore.FieldValue.serverTimestamp()});
+   // 前の版の分を消す
+   const all=await fs.collection("code").get();const bt=fs.batch();let k=0;all.docs.forEach(d=>{if(d.id!=="meta"&&!d.id.startsWith(v+"_")){bt.delete(d.ref);k++}});if(k)await bt.commit();
+   um.textContent=`アップロードしました（${lm[1]}）。ページを読み込み直すと新しい版になります。`;cur()}catch(e){um.textContent="アップロードできませんでした："+errMsg(e)}};
+ load();cur()}
+
+/* ---- ログイン状態 ---- */
+async function onUser(u,fresh){if(booted)return;
+ let admin=false,ok=false;
+ try{admin=(await fs.doc("admins/"+u.uid).get()).exists}catch(e){}
+ try{ok=(await fs.doc("approved/"+u.uid).get()).exists}catch(e){}
+ // 管理画面で名前の横にIDを出すため、プロフィールにIDを入れておく（この仕組みの前に登録した人）
+ if(!fresh)try{const p=await fs.doc("profiles/"+u.uid).get();if(p.exists&&!p.data().id)await fs.doc("profiles/"+u.uid).set({id:local(u)},{merge:true})}catch(e){}
+ if(ok||admin)boot(u,admin);else showPending(u,admin)}
+let first=true;
+auth.onAuthStateChanged(u=>{if(booted)return;if(!u){if(unAp){unAp();unAp=null}showLogin("in");return}if(first||!root.querySelector("#gid"))onUser(u,false);else onUser(u,false);first=false});
+})();
+</script>
+</body></html>
